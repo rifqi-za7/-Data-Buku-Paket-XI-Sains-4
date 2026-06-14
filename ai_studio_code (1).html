@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Buku Paket XI Sains 4 - Standalone</title>
+  
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @keyframes slideIn {
+      from {
+        transform: translateY(-1rem);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .animate-slide-in {
+      animation: slideIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8fafc] text-slate-800 antialiased selection:bg-indigo-500 selection:text-white font-sans flex flex-col">
+
+  <!-- Dynamic Toast Notification -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation / Header Section -->
+  <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-6 sm:px-8 shrink-0">
+    <div class="flex items-center gap-4">
+      <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-extrabold text-lg shadow-sm shadow-indigo-600/20">
+        XI
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-indigo-900 uppercase">
+          Data Buku Paket XI Sains 4
+        </h1>
+        <p class="text-[10px] sm:text-xs text-slate-500 font-bold tracking-wider uppercase">
+          SMA Negeri 1 Parung • TP 2025/2026
+        </p>
+      </div>
+    </div>
+    <div class="flex gap-6">
+      <div class="text-right hidden sm:block">
+        <p class="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider">Buku Terinput</p>
+        <p class="text-base font-black text-slate-700" id="stat-total-books">0 <span class="text-xs text-slate-400 font-normal">Isian</span></p>
+      </div>
+      <div class="h-10 w-[1px] bg-slate-200 hidden sm:block"></div>
+      <div class="text-right">
+        <p class="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider">Siswa Terdata</p>
+        <p class="text-base font-black text-slate-700" id="stat-students-registered">
+          0 <span class="text-xs text-slate-400 font-medium">/ 46</span>
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notice Banner (Geometric Strip) -->
+  <div class="bg-indigo-50/70 border-b border-indigo-100 py-3 px-6 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
+    <p class="text-xs sm:text-sm font-semibold text-indigo-900 flex items-center gap-2">
+      <span>📢</span> Amanah dalam mengisi data yaa teman-teman, demi kemudahan kita bersama saat pengembalian kelak.
+    </p>
+    <div class="flex gap-2 self-start sm:self-auto">
+      <span class="px-2 py-0.5 bg-indigo-200 text-indigo-700 text-[10px] font-extrabold rounded uppercase">PENTING</span>
+      <span class="px-2 py-0.5 bg-white border border-indigo-200 text-indigo-700 text-[10px] font-extrabold rounded uppercase tracking-wider">STANDALONE FILE</span>
+    </div>
+  </div>
+
+  <!-- Main Content Grid with Side Panels -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-visible">
+    
+    <!-- Left Side Panel: Form & Stats Overview -->
+    <section class="lg:col-span-4 flex flex-col gap-6">
+      
+      <!-- Card: Add Record Form -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <h2 class="text-xs font-black text-slate-800 mb-4 flex items-center gap-2 tracking-wider uppercase">
+          <span class="w-2.5 h-2.5 bg-indigo-500 rounded-full"></span>
+          Tambah Catatan Baru
+        </h2>
+
+        <form id="book-record-form" class="space-y-4" onsubmit="event.preventDefault();">
+          <!-- Nama Input -->
+          <div>
+            <label for="student-name-select" class="text-[10px] font-extrabold text-slate-400 uppercase mb-1 block tracking-wider">
+              Nama Siswa
+            </label>
+            <select
+              id="student-name-select"
+              class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none font-semibold text-slate-700 cursor-pointer"
+            >
+              <option value="" disabled selected class="text-slate-400">Pilih Nama Siswa...</option>
+            </select>
+          </div>
+
+          <!-- Kode Input -->
+          <div>
+            <label for="textbook-code-input" class="text-[10px] font-extrabold text-slate-400 uppercase mb-1 block tracking-wider">
+              Kode Buku Paket
+            </label>
+            <input
+              id="textbook-code-input"
+              type="text"
+              placeholder="Contoh: BP-KIM-00093-XI"
+              class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none font-mono uppercase font-bold text-slate-700"
+            />
+          </div>
+
+          <!-- Mapel Input -->
+          <div>
+            <label for="subject-category-input" class="text-[10px] font-extrabold text-slate-400 uppercase mb-1 block tracking-wider">
+              Mata Pelajaran
+            </label>
+            <input
+              id="subject-category-input"
+              type="text"
+              placeholder="Terisi otomatis..."
+              class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 font-bold"
+            />
+          </div>
+
+          <!-- Save Trigger Button -->
+          <button
+            type="button"
+            id="btn-save"
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-3 rounded-lg text-xs tracking-wider uppercase transition-all shadow-md shadow-indigo-600/10 active:scale-[0.99] cursor-pointer"
+          >
+            SIMPAN DATA BUKU
+          </button>
+        </form>
+      </div>
+
+      <!-- Card: Dark Blue Subject Statistics Block -->
+      <div class="bg-indigo-950 rounded-2xl p-5 flex flex-col gap-3.5 text-white shadow-md shadow-indigo-950/15">
+        <div>
+          <h3 class="text-xs font-black tracking-widest uppercase text-indigo-200">Statistik Mapel Penting</h3>
+          <p class="text-[10px] text-indigo-300 mt-0.5">Jumlah buku paket terdata per mata pelajaran</p>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="bg-white/5 hover:bg-white/8 transition-colors p-3 rounded-xl border border-white/5">
+            <p class="text-[10px] uppercase opacity-70 font-semibold">Fisika</p>
+            <p class="text-xl font-black tracking-tight" id="stat-fisika">0 <span class="text-xs font-normal opacity-50">buku</span></p>
+          </div>
+          <div class="bg-white/5 hover:bg-white/8 transition-colors p-3 rounded-xl border border-white/5">
+            <p class="text-[10px] uppercase opacity-70 font-semibold">Kimia</p>
+            <p class="text-xl font-black tracking-tight" id="stat-kimia">0 <span class="text-xs font-normal opacity-50">buku</span></p>
+          </div>
+          <div class="bg-white/5 hover:bg-white/8 transition-colors p-3 rounded-xl border border-white/5">
+            <p class="text-[10px] uppercase opacity-70 font-semibold">Biologi</p>
+            <p class="text-xl font-black tracking-tight" id="stat-biologi">0 <span class="text-xs font-normal opacity-50">buku</span></p>
+          </div>
+          <div class="bg-white/5 hover:bg-white/8 transition-colors p-3 rounded-xl border border-white/5">
+            <p class="text-[10px] uppercase opacity-70 font-semibold">P. Agama</p>
+            <p class="text-xl font-black tracking-tight" id="stat-agama">0 <span class="text-xs font-normal opacity-50">buku</span></p>
+          </div>
+        </div>
+
+        <div class="border-t border-indigo-900/60 pt-3 flex items-center justify-between">
+          <span class="text-[11px] font-bold text-indigo-300">Singkatan Cepat:</span>
+          <div class="flex flex-wrap gap-1.5 justify-end" id="quick-mapping-links"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Side Panel: Main Data Table -->
+    <section class="lg:col-span-8 flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      
+      <!-- Header Controls -->
+      <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-50/50">
+        <div class="flex items-center gap-2.5 flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          <input
+            type="text"
+            id="search-query-input"
+            placeholder="Cari nomor absen, kode buku, atau nama..."
+            class="w-full text-xs font-medium outline-none bg-transparent placeholder-slate-400 text-slate-700 py-1"
+          />
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Filter:</span>
+            <select
+              id="subject-filter-select"
+              class="text-xs font-bold bg-white border border-slate-200 rounded px-2.5 py-1.5 outline-none cursor-pointer text-slate-700"
+            >
+              <option value="Semua">Semua Mapel</option>
+            </select>
+          </div>
+
+          <button
+            id="btn-export-csv"
+            title="Download Excel CSV"
+            class="p-1 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded text-[11px] tracking-wide uppercase transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Daftar Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div class="flex-1 overflow-x-auto min-h-[380px]">
+        <table class="w-full text-left border-collapse">
+          <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 z-10">
+            <tr>
+              <th class="px-4 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-center w-20">Absen</th>
+              <th class="px-4 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest">Nama Siswa</th>
+              <th class="px-4 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest">Mata Pelajaran</th>
+              <th class="px-4 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest">Kode Buku Paket</th>
+              <th class="px-4 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-center w-24">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="records-table-body" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="5" class="px-4 py-14 text-center text-slate-400">
+                <div class="flex flex-col items-center justify-center space-y-2">
+                  <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600"></div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-2">Menghubungkan ke Database...</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider" id="table-display-info">
+          Menampilkan 0 dari 0 isi rekaman buku
+        </p>
+        <span class="text-xs font-semibold text-slate-500">SMA Negeri 1 Parung</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="h-8 bg-slate-900 flex items-center justify-between px-6 text-[10px] text-slate-400 shrink-0">
+    <div class="flex items-center gap-4 select-none">
+      <span class="flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+        System Live (Firestore Synced)
+      </span>
+      <span class="hidden sm:inline">•</span>
+      <span>Database: SMAN1P_XI_Sains4</span>
+    </div>
+    <div>Copyright © 2026 Science Department • SMAN 1 Parung</div>
+  </footer>
+
+  <!-- Firebase scripts and logic execution -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const DAFTAR_ABSEN = [
+      "AHMAD FAHRIZAL", "ALIF FAREZA MAULANA", "ARMYL KURNIA NOUKU", "AUDI RENATA OKTAVIA",
+      "AZZAHRA ANDRYAGUNA", "DEBY KALAMUN NAFIAH", "EDGAR MAHA PUTRA AZMI", "FABILA CALYSTA GILBINA",
+      "FAUZAN RAKHA SYAKUR", "FEBRIANGGITA PURWANTI", "FINZA HADI SAPUTRA", "IBRAHIM FATHUR RABBANI",
+      "JUAN SYARIF HIDAYAT", "KANIA QUEEN LAIQA APRIANSYAH", "KARIMATUL AZKYA", "KAVINDRA DITY NARARYA",
+      "KAYLA RAHMA KAMILA", "MASSAFFAN TAQY ALLY NUSWANTOR", "MAYVI AUDI POERNOMO", "MOCH IQBAL AFRIAZI",
+      "MOZA NURJANNA", "MUHAMMAD AZZAM ATTALAH", "MUHAMMAD JAVAS WISTARA", "MUHAMMAD RIFQI PRATAMA",
+      "NADHIFA HUMAIRA", "NADZRIL RIDWAN", "NAZWIA PUTRI KARIMAH", "PANJI RAMADHAN FADHILLAH",
+      "PURWO SATYA WIBISONO", "RAIVAL AHMAD YUNUS", "RAYYAN RISKY RAMADHAN", "RENITA OKTAVIANI",
+      "RIZKI BILAL HAMKA", "SELINA DESTIANTI", "SILVI APRIANI NURMALA", "WINDY MEIRA"
+    ];
+
+    const MAPEL_MAPPING = {
+      'KIM': 'Kimia', 'FIS': 'Fisika', 'PAI': 'Pendidikan Agama Islam',
+      'BING': 'Bahasa Inggris', 'BIND': 'Bahasa Indonesia', 'MTK': 'Matematika',
+      'PKN': 'Pendidikan Pancasila', 'SEJ': 'Sejarah', 'BIO': 'Biologi', 'SEN': 'Seni Tari'
+    };
+
+    const firebaseConfig = {
+      "projectId": "gen-lang-client-0252701460",
+      "appId": "1:634972314329:web:a36b907094367a10b73cc8",
+      "apiKey": "AIzaSyBPh-qOIqvoZ-R6JIrG_J1-DgdYa35Rsrs",
+      "authDomain": "gen-lang-client-0252701460.firebaseapp.com",
+      "firestoreDatabaseId": "ai-studio-cc9692ac-feee-44a4-b226-27a08f5e5d4f",
+      "storageBucket": "gen-lang-client-0252701460.firebasestorage.app",
+      "messagingSenderId": "634972314329",
+      "measurementId": ""
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+    let records = [];
+    let subjectFilter = 'Semua';
+    let searchQuery = '';
+
+    const selectStudent = document.getElementById('student-name-select');
+    const inputKode = document.getElementById('textbook-code-input');
+    const inputMapel = document.getElementById('subject-category-input');
+    const btnSave = document.getElementById('btn-save');
+    const btnExport = document.getElementById('btn-export-csv');
+    const inputSearch = document.getElementById('search-query-input');
+    const selectFilter = document.getElementById('subject-filter-select');
+    const tableBody = document.getElementById('records-table-body');
+    const toastContainer = document.getElementById('toast-container');
+    const quickMappingLinks = document.getElementById('quick-mapping-links');
+
+    lucide.createIcons();
+
+    function showToast(text, type = "success") {
+      const toast = document.createElement('div');
+      toast.className = `flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl border text-xs min-w-[280px] transition-all duration-300 animate-slide-in pointer-events-auto ${
+        type === "success" ? "bg-emerald-50 border-emerald-200 text-emerald-800" :
+        type === "warning" ? "bg-amber-50 border-amber-200 text-amber-800" :
+        "bg-blue-50 border-blue-200 text-blue-800"
+      }`;
+
+      const iconDiv = document.createElement('div');
+      iconDiv.className = `p-1 rounded-full text-white ${type === "success" ? "bg-emerald-500" : "bg-amber-500"}`;
+      const icon = document.createElement('i');
+      icon.setAttribute('data-lucide', type === 'success' ? 'check' : 'alert-circle');
+      icon.className = 'w-3.5 h-3.5';
+      iconDiv.appendChild(icon);
+
+      const spanText = document.createElement('span');
+      spanText.className = 'font-bold';
+      spanText.innerText = text;
+
+      toast.appendChild(iconDiv);
+      toast.appendChild(spanText);
+      toastContainer.appendChild(toast);
+
+      lucide.createIcons({attrs: {class: ['w-3.5', 'h-3.5']}});
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    inputKode.addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (!val) { inputMapel.value = ""; return; }
+      const valUpper = val.toUpperCase();
+      let detected = false;
+      for (const [key, value] of Object.entries(MAPEL_MAPPING)) {
+        if (valUpper.includes(key)) {
+          inputMapel.value = value;
+          detected = true;
+          break;
+        }
+      }
+    });
+
+    function populateDropdown() {
+      const currentSelected = selectStudent.value;
+      selectStudent.innerHTML = '<option value="" disabled selected class="text-slate-400">Pilih Nama Siswa...</option>';
+      DAFTAR_ABSEN.forEach((nama, idx) => {
+        const studentRecords = records.filter(r => r.nama === nama);
+        const option = document.createElement('option');
+        option.value = nama;
+        option.innerText = `${(idx + 1).toString().padStart(2, "0")}. ${nama} (${studentRecords.length} Buku)`;
+        selectStudent.appendChild(option);
+      });
+      if (currentSelected) selectStudent.value = currentSelected;
+    }
+
+    function populateFilters() {
+      const uniqueSubjects = Array.from(new Set(Object.values(MAPEL_MAPPING)));
+      selectFilter.innerHTML = '<option value="Semua">Semua Mapel</option>';
+      uniqueSubjects.forEach(subject => {
+        const option = document.createElement('option');
+        option.value = subject;
+        option.innerText = subject;
+        selectFilter.appendChild(option);
+      });
+      selectFilter.value = subjectFilter;
+    }
+
+    function populateQuickLinks() {
+      quickMappingLinks.innerHTML = '';
+      Object.keys(MAPEL_MAPPING).slice(0, 5).forEach(key => {
+        const span = document.createElement('span');
+        span.className = "text-[10px] font-mono bg-white/10 hover:bg-indigo-600 px-1.5 py-0.5 rounded cursor-pointer text-indigo-100 transition-colors";
+        span.innerText = key;
+        span.addEventListener('click', () => {
+          inputKode.value = `BP-${key}-`;
+          inputMapel.value = MAPEL_MAPPING[key];
+          inputKode.focus();
+        });
+        quickMappingLinks.appendChild(span);
+      });
+    }
+
+    function renderAnalytics() {
+      const totalStudents = DAFTAR_ABSEN.length;
+      const uniqueStudentsRegistered = new Set(records.map(r => r.nama)).size;
+      
+      document.getElementById('stat-total-books').innerHTML = `${records.length} <span class="text-xs text-slate-400 font-normal">Isian</span>`;
+      document.getElementById('stat-students-registered').innerHTML = `${uniqueStudentsRegistered} <span class="text-xs text-slate-400 font-medium">/ ${totalStudents}</span>`;
+      
+      document.getElementById('stat-fisika').innerHTML = `${records.filter(r => r.mapel === "Fisika").length} <span class="text-xs font-normal opacity-50">buku</span>`;
+      document.getElementById('stat-kimia').innerHTML = `${records.filter(r => r.mapel === "Kimia").length} <span class="text-xs font-normal opacity-50">buku</span>`;
+      document.getElementById('stat-biologi').innerHTML = `${records.filter(r => r.mapel === "Biologi").length} <span class="text-xs font-normal opacity-50">buku</span>`;
+      document.getElementById('stat-agama').innerHTML = `${records.filter(r => r.mapel === "Pendidikan Agama Islam").length} <span class="text-xs font-normal opacity-50">buku</span>`;
+    }
+
+    function renderTable() {
+      const query = searchQuery.toLowerCase().trim();
+      const filtered = records.filter(r => {
+        const rollNo = (DAFTAR_ABSEN.indexOf(r.nama) + 1).toString();
+        const matchesQuery = 
+          r.nama.toLowerCase().includes(query) ||
+          r.kode.toLowerCase().includes(query) ||
+          r.mapel.toLowerCase().includes(query) ||
+          rollNo === query ||
+          `absen ${rollNo}`.includes(query) ||
+          `absen ${rollNo.padStart(2, "0")}`.includes(query);
+
+        const matchesSubject = subjectFilter === 'Semua' || r.mapel === subjectFilter;
+        return matchesQuery && matchesSubject;
+      });
+
+      document.getElementById('table-display-info').innerText = `Menampilkan ${filtered.length} dari ${records.length} isi rekaman buku`;
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="px-4 py-14 text-center text-slate-400">
+              <div class="flex flex-col items-center justify-center space-y-2">
+                <i data-lucide="book-open" class="w-7 h-7 text-slate-300 shrink-0"></i>
+                <p class="text-xs font-extrabold uppercase tracking-wide">Data inventaris kosong</p>
+                <p class="text-[11px] text-slate-400">Belum ada buku terdaftar yang sesuai kriteria pencarian.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      tableBody.innerHTML = '';
+      filtered.forEach(item => {
+        const rollIndex = DAFTAR_ABSEN.indexOf(item.nama) + 1;
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-indigo-50/15 transition-colors text-slate-700 border-b border-slate-100";
+        
+        tdAbsen = document.createElement('td');
+        tdAbsen.className = "px-4 py-3 text-center";
+        tdAbsen.innerHTML = `<span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded text-xs font-black font-mono">${rollIndex.toString().padStart(2, "0")}</span>`;
+        
+        const tdNama = document.createElement('td');
+        tdNama.className = "px-4 py-3 text-sm font-bold text-slate-800";
+        tdNama.innerText = item.nama;
+
+        const tdMapel = document.createElement('td');
+        tdMapel.className = "px-4 py-3 text-sm text-slate-600 font-semibold select-none";
+        tdMapel.innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>${item.mapel}</span>`;
+
+        const tdKode = document.createElement('td');
+        tdKode.className = "px-4 py-3";
+        const kodeWrapper = document.createElement('div');
+        kodeWrapper.className = "flex items-center gap-1.5 group";
+        kodeWrapper.innerHTML = `<span class="text-xs font-mono font-bold text-indigo-700 bg-indigo-50/75 px-2 py-0.5 rounded border border-indigo-100/30">${item.kode}</span>`;
+        
+        const copyBtn = document.createElement('button');
+        copyBtn.className = "p-1 text-slate-300 hover:text-indigo-600 transition-colors cursor-pointer flex items-center justify-center";
+        copyBtn.innerHTML = '<i data-lucide="copy" class="w-3 h-3"></i>';
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard.writeText(item.kode);
+          copyBtn.innerHTML = '<i data-lucide="check" class="w-3 h-3 text-emerald-600"></i>';
+          lucide.createIcons();
+          setTimeout(() => {
+            copyBtn.innerHTML = '<i data-lucide="copy" class="w-3 h-3"></i>';
+            lucide.createIcons();
+          }, 2000);
+        });
+
+        kodeWrapper.appendChild(copyBtn);
+        tdKode.appendChild(kodeWrapper);
+
+        const tdAksi = document.createElement('td');
+        tdAksi.className = "px-4 py-3 text-center";
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = "text-red-400 hover:text-red-650 transition-colors px-2 text-xs font-bold uppercase tracking-wider cursor-pointer hover:underline";
+        deleteBtn.innerText = 'Hapus';
+        deleteBtn.addEventListener('click', async () => {
+          if (confirm(`Apakah kamu yakin ingin menghapus data buku ${item.mapel} milik ${item.nama}?`)) {
+            try {
+              await deleteDoc(doc(db, "bookRecords", item.id));
+              showToast(`Data buku ${item.mapel} milik ${item.nama} telah dihapus.`, "warning");
+            } catch (err) {
+              alert("Gagal menghapus: " + err.message);
+            }
+          }
+        });
+        tdAksi.appendChild(deleteBtn);
+
+        tr.appendChild(tdAbsen); tr.appendChild(tdNama); tr.appendChild(tdMapel); tr.appendChild(tdKode); tr.appendChild(tdAksi);
+        tableBody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    btnSave.addEventListener('click', async () => {
+      const selectedNama = selectStudent.value;
+      const codeValue = inputKode.value.trim();
+      const mapelValue = inputMapel.value.trim();
+
+      if (!selectedNama) { showToast("Silakan pilih Nama Siswa terlebih dahulu!", "warning"); return; }
+      if (!codeValue) { showToast("Silakan isi Kode Buku Paket!", "warning"); return; }
+      if (!mapelValue) { showToast("Silakan tentukan Mata Pelajaran buku!", "warning"); return; }
+
+      const cleanKode = codeValue.trim().toUpperCase();
+      const cleanMapel = mapelValue.trim();
+
+      const sanitizedStudentName = selectedNama.toLowerCase().replace(/[^a-z0-9]/g, "_");
+      const sanitizedSubject = cleanMapel.toLowerCase().replace(/[^a-z0-9]/g, "_");
+      const docId = `${sanitizedStudentName}_${sanitizedSubject}`;
+
+      const dateStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " - " + new Date().toLocaleDateString("id-ID");
+
+      const newRecord = { id: docId, nama: selectedNama, mapel: cleanMapel, kode: cleanKode, createdAt: dateStr };
+
+      try {
+        await setDoc(doc(db, "bookRecords", docId), newRecord);
+        showToast(`Sukses menyimpan/mengupdate buku ${cleanMapel} milik ${selectedNama}!`, "success");
+        inputKode.value = "";
+        inputMapel.value = "";
+      } catch (error) {
+        alert("Firestore Error: " + error.message);
+      }
+    });
+
+    btnExport.addEventListener('click', () => {
+      if (records.length === 0) { showToast("Belum ada records untuk diekspor!", "warning"); return; }
+      const headers = ["No Absen", "Nama Siswa", "Mata Pelajaran", "Kode Buku Paket", "Waktu Input"];
+      const rows = records.map((r) => {
+        const rollNumber = DAFTAR_ABSEN.indexOf(r.nama) + 1;
+        return [`Absen ${rollNumber}`, r.nama, r.mapel, r.kode, r.createdAt || "-"];
+      });
+
+      const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(","), ...rows.map((row) => row.map((val) => `"${val.replace(/"/g, '""')}"`).join(","))].join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Data_Buku_XI_Sains4_SMA_N_1_Parung_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Daftar inventaris berhasil diunduh sebagai file .CSV!", "success");
+    });
+
+    inputSearch.addEventListener('input', (e) => { searchQuery = e.target.value; renderTable(); });
+    selectFilter.addEventListener('change', (e) => { subjectFilter = e.target.value; renderTable(); });
+
+    onSnapshot(collection(db, "bookRecords"), (snapshot) => {
+      const fetched = [];
+      snapshot.forEach(doc => { fetched.push({ ...doc.data() }); });
+      fetched.sort((a, b) => DAFTAR_ABSEN.indexOf(a.nama) - DAFTAR_ABSEN.indexOf(b.nama));
+      records = fetched;
+
+      populateDropdown();
+      populateFilters();
+      populateQuickLinks();
+      renderAnalytics();
+      renderTable();
+    }, (error) => {
+      alert("Error reading from firestore database: " + error.message);
+    });
+  </script>
+</body>
+</html>
